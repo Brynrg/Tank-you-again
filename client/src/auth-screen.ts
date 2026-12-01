@@ -73,7 +73,7 @@ export function promptGuestName(parent: HTMLElement): Promise<string> {
     ].join(";");
 
     const hint = document.createElement("div");
-    hint.textContent = "3-16 chars: letters, digits, _ or -";
+    hint.textContent = "3-16 chars: letters, digits, _ or - · R: redeploy";
     hint.style.cssText = "font-size:11px;color:#6d8266;margin-top:6px";
 
     const btn = document.createElement("button");

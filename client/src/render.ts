@@ -1768,6 +1768,39 @@ function drawMinimap(
   ctx.restore();
 }
 
+/** DOM mirror of the key canvas-HUD readouts (fuel level, callsign), so the
+ *  live state is readable as real DOM text next to the canvas. Created lazily
+ *  beside the canvas; refreshed from renderHud every frame, in sync with the
+ *  canvas HUD itself. */
+export function syncHudDom(canvas: HTMLCanvasElement, yourTank: TankState | null): void {
+  const host = canvas.parentElement ?? document.body;
+  let el = document.getElementById("hud-mirror");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "hud-mirror";
+    el.style.cssText = [
+      "position:fixed",
+      "left:8px",
+      "bottom:8px",
+      "z-index:5",
+      "pointer-events:none",
+      "font:12px 'Trebuchet MS',Tahoma,Verdana,sans-serif",
+      "color:#2e4132",
+      "background:rgba(252,246,224,0.92)",
+      "border:1px solid rgba(46,65,50,0.5)",
+      "border-radius:6px",
+      "padding:4px 8px",
+    ].join(";");
+    host.appendChild(el);
+  }
+  if (!yourTank) {
+    el.textContent = "Waiting for spawn…";
+    return;
+  }
+  const pct = Math.max(0, Math.min(100, Math.round((yourTank.fuel / MAX_FUEL) * 100)));
+  el.textContent = `${yourTank.name} · Fuel ${Math.round(yourTank.fuel)}/${MAX_FUEL} (${pct}%) · R: redeploy`;
+}
+
 /** HUD overlay: fuel gauge, rank ladder, ammo, RTT, score line. */
 export function renderHud(
   ctx: CanvasRenderingContext2D,
@@ -1838,6 +1871,10 @@ export function renderHud(
         ? `LOW FUEL! FUEL ${Math.round(t.fuel)}/${MAX_FUEL}`
         : `FUEL ${Math.round(t.fuel)}/${MAX_FUEL}`;
     ctx.fillText(fuelLabel, bx, cursorY - 4);
+    // "r" fires the radar-scan redeploy (see input.ts).
+    ctx.fillStyle = phos(0.6);
+    ctx.fillText("R: redeploy", bx + barW - ctx.measureText("R: redeploy").width, cursorY - 4);
+    ctx.fillStyle = pct <= 0.2 ? alarmC(0.95) : phos(0.85);
     cursorY += barH + 20;
 
     // Rank ladder (graft from "The Counter Sheet"): campaign-ribbon chevrons,

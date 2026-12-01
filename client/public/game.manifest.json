@@ -6,7 +6,7 @@
   "category": "multiplayer-action",
   "framework": "vite",
   "supportsMobile": false,
-  "version": "0.2.0",
+  "version": "0.2.1",
   "emoji": "🕹️",
   "multiplayer": "realtime-server",
   "multiplayerProvider": "Fly.io WebSocket (free tier — shared-cpu-1x, auto-stop on idle)",

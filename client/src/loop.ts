@@ -20,6 +20,7 @@ import {
   makeCamera,
   renderFrame,
   renderHud,
+  syncHudDom,
   type Camera,
 } from "./render.js";
 
@@ -161,6 +162,9 @@ export function run(opts: RunOptions): RunHandle {
       status,
       serverTick: net.getServerTick(),
     });
+
+    // Keep the DOM mirror beside the canvas in sync with the canvas HUD.
+    syncHudDom(opts.canvas, yourTank);
 
     // On-screen touch controls (drawn on top of the HUD; no-op on desktop).
     input.drawTouch(ctx);
